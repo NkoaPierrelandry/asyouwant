@@ -1,0 +1,170 @@
+{% extends "admin/base_admin.html" %}
+{% from "partials/icons.html" import icon %}
+
+{% block title %}{{ "Modifier" if product else "Nouveau" }} modèle — Administration {{ site_name }}{% endblock %}
+{% block nav_products %}is-active{% endblock %}
+{% block topbar_title %}{{ "Modifier « " ~ product.name ~ " »" if product else "Nouveau modèle" }}{% endblock %}
+
+{% block content %}
+<div class="admin-page-head">
+  <div>
+    <h1 class="admin-h1">{{ "Modifier " ~ product.name if product else "Nouveau modèle" }}</h1>
+    <p class="admin-lead">
+      {% if product %}
+        Créé le {{ product.created_at.strftime("%d/%m/%Y") }} · dernière mise à jour {{ product.updated_at.strftime("%d/%m/%Y à %H:%M") }}
+      {% else %}
+        Renseignez la fiche : elle apparaît aussitôt dans le catalogue public.
+      {% endif %}
+    </p>
+  </div>
+  <div class="admin-head-actions">
+    {% if product %}
+      <a href="/articles/{{ product.slug }}" target="_blank" rel="noopener" class="admin-btn admin-btn--ghost">{{ icon("eye", "w-4 h-4") }} Voir la fiche publique</a>
+    {% endif %}
+    <a href="/admin/produits" class="admin-btn admin-btn--ghost">{{ icon("arrow-left", "w-4 h-4") }} Retour</a>
+  </div>
+</div>
+
+{% if error %}
+  <div class="admin-flash admin-flash--err" role="alert">{{ icon("close", "w-4 h-4") }} {{ error }}</div>
+{% endif %}
+
+<form method="post"
+      action="{{ '/admin/produits/' ~ product.id ~ '/modifier' if product else '/admin/produits/nouveau' }}"
+      class="admin-form-layout">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+  <div class="admin-form-main">
+    <div class="admin-panel">
+      <div class="admin-panel-head"><h2 class="admin-h2">Informations</h2></div>
+      <div class="admin-fieldset">
+        <div class="admin-field">
+          <label for="f-name">Nom du modèle <span class="req">*</span></label>
+          <input id="f-name" name="name" type="text" required maxlength="160"
+                 value="{{ product.name if product else form_values.get('name', '') }}"
+                 placeholder="Ex. : Robe Kumba">
+        </div>
+        <div class="admin-field">
+          <label for="f-category">Catégorie</label>
+          <select id="f-category" name="category_id">
+            <option value="">— Sans catégorie —</option>
+            {% for c in categories %}
+              <option value="{{ c.id }}" {% if product and product.category_id == c.id %}selected{% endif %}>{{ c.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="admin-field">
+          <label for="f-description">Description</label>
+          <textarea id="f-description" name="description" rows="6" maxlength="4000"
+                    placeholder="Tissu, coupe, finitions, occasion…">{{ product.description if product else form_values.get('description', '') }}</textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="admin-panel">
+      <div class="admin-panel-head"><h2 class="admin-h2">Prix et disponibilité</h2></div>
+      <div class="admin-fieldset admin-fieldset--row">
+        <div class="admin-field">
+          <label for="f-price">Prix (laisser vide = sur demande)</label>
+          <input id="f-price" name="price" type="text" inputmode="decimal"
+                 value="{{ '{:f}'.format(product.price) if product and product.price is not none else form_values.get('price', '') }}"
+                 placeholder="Ex. : 35000">
+          <p class="admin-field-hint">Espaces et virgules acceptés : « 35 000 » ou « 35000,50 ».</p>
+        </div>
+        <div class="admin-field admin-field--narrow">
+          <label for="f-currency">Devise</label>
+          <select id="f-currency" name="currency">
+            {% for code in ["XAF", "EUR", "USD"] %}
+              <option value="{{ code }}" {% if (product.currency if product else "XAF") == code %}selected{% endif %}>{{ code }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="admin-field admin-field--narrow">
+          <label for="f-status">Statut</label>
+          <select id="f-status" name="status">
+            {% for s in statuses %}
+              <option value="{{ s }}" {% if (product.status if product else "available") == s %}selected{% endif %}>
+                {{ {"available": "Disponible", "made_to_order": "Sur commande", "archived": "Archivé"}[s] }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-form-aside">
+    <div class="admin-panel admin-panel--sticky">
+      <div class="admin-panel-head"><h2 class="admin-h2">Publication</h2></div>
+      <div class="admin-fieldset">
+        <label class="admin-check">
+          <input type="checkbox" name="is_active" value="1" {% if not product or product.is_active %}checked{% endif %}>
+          <span>Visible dans le catalogue</span>
+        </label>
+        <label class="admin-check">
+          <input type="checkbox" name="is_featured" value="1" {% if product and product.is_featured %}checked{% endif %}>
+          <span>Mis en avant (accueil)</span>
+        </label>
+        <div class="admin-field">
+          <label for="f-rank">Score de classement (podium)</label>
+          <input id="f-rank" name="rank_score" type="number" min="0" max="100" step="1"
+                 value="{{ product.rank_score if product else (next_rank - 4 if next_rank > 0 else 70) }}">
+          <p class="admin-field-hint">0 = hors classement · 100 = meilleur modèle. L'ordre du podium suit ce score.</p>
+        </div>
+        <button type="submit" class="admin-btn admin-btn--primary admin-btn--block">
+          {{ icon("check", "w-4 h-4") }} {{ "Enregistrer" if product else "Créer le modèle" }}
+        </button>
+        {% if product %}
+          <a href="/admin/produits" class="admin-btn admin-btn--ghost admin-btn--block">Annuler</a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</form>
+
+{% if product %}
+{#- Gestion des photos : upload multiple, image principale, suppression -#}
+<div class="admin-panel">
+  <div class="admin-panel-head">
+    <h2 class="admin-h2">Photos ({{ product.images | length }})</h2>
+  </div>
+
+  <form method="post" action="/admin/produits/{{ product.id }}/images" enctype="multipart/form-data" class="admin-upload-row">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <label class="admin-upload" for="f-images">
+      {{ icon("upload", "w-5 h-5") }}
+      <span><strong>Ajouter des photos</strong><small>JPG, PNG ou WebP — 5 Mo max par fichier</small></span>
+    </label>
+    <input id="f-images" name="images" type="file" accept=".jpg,.jpeg,.png,.webp" multiple class="visually-hidden-input">
+    <button type="submit" class="admin-btn admin-btn--primary">{{ icon("upload", "w-4 h-4") }} Téléverser</button>
+  </form>
+
+  {% if product.images %}
+    <div class="admin-images-grid">
+      {% for img in product.images %}
+        <figure class="admin-image-card">
+          <img src="/static/{{ img.image_path }}" alt="{{ img.alt_text or product.name }}">
+          {% if img.is_primary %}
+            <figcaption class="admin-image-primary">Principale</figcaption>
+          {% endif %}
+          <div class="admin-image-actions">
+            {% if not img.is_primary %}
+              <form method="post" action="/admin/images/{{ img.id }}/principale">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="admin-btn admin-btn--ghost admin-btn--sm">Définir principale</button>
+              </form>
+            {% endif %}
+            <form method="post" action="/admin/images/{{ img.id }}/supprimer" data-confirm="Supprimer cette photo ?">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+              <button type="submit" class="admin-btn admin-btn--ghost admin-btn--sm admin-btn--danger">{{ icon("trash", "w-3 h-3") }} Retirer</button>
+            </form>
+          </div>
+        </figure>
+      {% endfor %}
+    </div>
+  {% else %}
+    <p class="admin-empty">Aucune photo : le modèle affichera un espace réservé dans le catalogue.</p>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+
+{% block title %}Erreur — {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="container error-page">
+  <p class="error-code">{{ status_code | default(500) }}</p>
+  <h1 class="error-title" data-split>Un fil s'est cassé</h1>
+  <p class="error-text">
+    {{ detail | default("Une erreur interne est survenue. Merci de réessayer plus tard.") }}
+  </p>
+  <div class="error-actions">
+    <a href="/" class="btn btn--ink" data-magnetic>Retour à l'accueil</a>
+    <a href="/contact" class="btn btn--outline" data-magnetic>Signaler le problème</a>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/product_card.html" import product_card %}
+
+{% block title %}{% if current_category %}{{ current_category.name }}{% else %}Catalogue{% endif %} — {{ site_name }}{% endblock %}
+{% block meta_description %}{% if current_category %}Découvrez la collection {{ current_category.name }} de l'atelier {{ site_name }}.{% else %}Parcourez le catalogue complet de l'atelier {{ site_name }} : robes, ensembles, chemises et accessoires sur mesure.{% endif %}{% endblock %}
+
+{% block nav_catalog %}is-active{% endblock %}
+
+{% block content %}
+{#- Bandeau d'en-tête éditorial -#}
+<section class="page-head">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Fil d'Ariane">
+      <a href="/">Accueil</a>
+      <span class="sep">/</span>
+      {% if current_category %}
+        <a href="/catalogue">Catalogue</a>
+        <span class="sep">/</span>
+        <span aria-current="page">{{ current_category.name }}</span>
+      {% else %}
+        <span aria-current="page">Catalogue</span>
+      {% endif %}
+    </nav>
+    <h1 class="page-title" data-split>
+      {% if current_category %}{{ current_category.name }}{% elif search_query %}Résultats pour « {{ search_query }} »{% else %}Le <em>catalogue</em>{% endif %}
+    </h1>
+    <p class="page-lead" data-reveal>
+      {% if current_category and current_category.description %}
+        {{ current_category.description }}
+      {% else %}
+        Chaque pièce est confectionnée à la main dans notre atelier. Cliquez sur un modèle
+        pour découvrir ses détails, ou commandez-le directement sur WhatsApp.
+      {% endif %}
+    </p>
+  </div>
+</section>
+
+{#- Barre de filtres (collante) -#}
+<section class="container catalog-toolbar">
+  <div class="chips" role="group" aria-label="Filtrer par catégorie">
+    <a href="{% if search_query %}/catalogue?q={{ search_query | urlencode }}{% else %}/catalogue{% endif %}"
+       class="chip {% if not current_category %}is-active{% endif %}">
+      Tous
+    </a>
+    {% for category in categories %}
+      <a href="{% if search_query %}/categorie/{{ category.slug }}?q={{ search_query | urlencode }}{% else %}/categorie/{{ category.slug }}{% endif %}"
+         class="chip {% if current_category and current_category.id == category.id %}is-active{% endif %}">
+        {{ category.name }}
+      </a>
+    {% endfor %}
+  </div>
+
+  <form action="{% if current_category %}/categorie/{{ current_category.slug }}{% else %}/catalogue{% endif %}" method="get" class="search" role="search">
+    <label for="catalog-search" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">Rechercher un modèle</label>
+    <input id="catalog-search" type="search" name="q" value="{{ search_query }}"
+           placeholder="Rechercher un modèle…">
+    {{ icon("search", "w-4 h-4") }}
+  </form>
+</section>
+
+{#- Compteur -#}
+<section class="container catalog-count">
+  <p class="count-note" role="status">
+    {{ total_count }} pièce{{ "" if total_count == 1 else "s" }} disponible{{ "" if total_count == 1 else "s" }} dans cette vue
+  </p>
+</section>
+
+{#- Grille produits -#}
+<section class="container catalog-grid-band">
+  <div class="product-grid stagger">
+    {% for product in products %}
+      {{ product_card(product, rank_map.get(product.id) if rank_map is defined else None) }}
+    {% else %}
+      <div class="empty-state">
+        <span class="icon-ring">{{ icon("search", "w-6 h-6") }}</span>
+        <h2 class="empty-title">Aucun article trouvé</h2>
+        <p class="empty-text">
+          {% if search_query %}
+            Aucun modèle ne correspond à « {{ search_query }} ». Essayez un autre mot-clé ou parcourez toutes les catégories.
+          {% else %}
+            Cette catégorie est vide pour le moment. De nouvelles créations arrivent bientôt.
+          {% endif %}
+        </p>
+        <a href="/catalogue" class="btn btn--ink">
+          {{ icon("arrow-left", "w-4 h-4") }} Voir tout le catalogue
+        </a>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

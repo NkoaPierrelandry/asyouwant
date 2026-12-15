@@ -1,0 +1,62 @@
+{#- Carte produit réutilisée par l'accueil, le catalogue et les suggestions.
+    v5 « éditorial » :
+    - la 1re pièce de la sélection d'accueil devient une grande carte
+      magazine (product-card--featured) ;
+    - les cartes suivantes alternent un décalage vertical tissé
+      (product-card--drop) pour casser l'alignement mécanique.
+    v6 : squelette tissu sous la photo (fondu d'apparition), cornes
+    dorées qui se dessinent, zoom photo, CTA qui monte du bas, badge de
+    classement « N°X » quand le modèle figure au podium. -#}
+{% from "partials/icons.html" import icon %}
+{% macro product_card(product, rank=None, position=None) %}
+{% set is_featured = position == 1 %}
+<article class="product-card{% if is_featured %} product-card--featured{% elif position and position % 4 == 2 %} product-card--drop{% endif %}" data-reveal>
+  <div class="card-media">
+    <a href="/articles/{{ product.slug }}" class="media-link" aria-label="Voir le modèle {{ product.name }}" data-cursor-text="Voir">
+      {% set img = product.primary_image %}
+      {% if img %}
+        <img src="/static/{{ img.image_path }}"
+             alt="{{ img.alt_text or product.name }}"
+             loading="lazy">
+      {% else %}
+        <div class="card-media-placeholder" style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--grege)">
+          {{ icon("scissors", "w-6 h-6") }}
+        </div>
+      {% endif %}
+    </a>
+
+    {% if rank %}
+      <a href="/podium" class="card-rank" title="Classé {{ rank }}{{ 'er' if rank == 1 else 'e' }} au palmarès de l'atelier">
+        <span class="card-rank-num">{{ rank }}{{ "er" if rank == 1 else "e" }}</span>
+        <span class="card-rank-label">du podium</span>
+      </a>
+    {% else %}
+      <span class="card-num">N°{{ "%02d" | format(product.id) }}</span>
+    {% endif %}
+
+    {% if product.status == "made_to_order" %}
+      <span class="card-status card-status--order"><span class="dot"></span>Sur commande</span>
+    {% elif product.status == "available" %}
+      <span class="card-status"><span class="dot"></span>Disponible</span>
+    {% endif %}
+
+    <a href="{{ whatsapp_link_for(product) }}" target="_blank" rel="noopener"
+       class="card-cta" aria-label="Commander {{ product.name }} sur WhatsApp">
+      {{ icon("whatsapp", "w-4 h-4") }}
+      Commander · WhatsApp
+    </a>
+  </div>
+
+  <div class="card-info">
+    <div>
+      <h3 class="card-name">
+        <a href="/articles/{{ product.slug }}">{{ product.name }}</a>
+      </h3>
+      <p class="card-cat">
+        {{ product.category.name if product.category else "Pièce unique" }}
+      </p>
+    </div>
+    <p class="card-price">{{ product.price | format_price(product.currency) }}</p>
+  </div>
+</article>
+{% endmacro %}

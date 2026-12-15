@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+
+{% block title %}Page introuvable — {{ site_name }}{% endblock %}
+
+{% block content %}
+<section class="container error-page">
+  <p class="error-code">404</p>
+  <h1 class="error-title" data-split>Cette page a déserté l'atelier</h1>
+  <p class="error-text">
+    La page que vous cherchez n'existe pas ou a été déplacée.
+    Découvrez plutôt les créations du catalogue.
+  </p>
+  <div class="error-actions">
+    <a href="/catalogue" class="btn btn--ink" data-magnetic>
+      Voir le catalogue
+      <span class="btn-arrow">{{ icon("arrow-right", "w-4 h-4") }}</span>
+    </a>
+    <a href="/" class="btn btn--outline" data-magnetic>Retour à l'accueil</a>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,54 @@
+{% extends "admin/base_admin.html" %}
+{% from "partials/icons.html" import icon %}
+
+{% block title %}Catégories — Administration {{ site_name }}{% endblock %}
+{% block nav_categories %}is-active{% endblock %}
+{% block topbar_title %}Catégories{% endblock %}
+
+{% block content %}
+<div class="admin-page-head">
+  <div>
+    <h1 class="admin-h1">Catégories</h1>
+    <p class="admin-lead">{{ categories | length }} collection(s) — elles alimentent le menu « Collections ».</p>
+  </div>
+  <div class="admin-head-actions">
+    <a href="/admin/categories/nouvelle" class="admin-btn admin-btn--primary">{{ icon("plus", "w-4 h-4") }} Nouvelle catégorie</a>
+  </div>
+</div>
+
+<div class="admin-panel">
+  <div class="admin-table-wrap">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Nom</th>
+          <th>Slug</th>
+          <th>Modèles</th>
+          <th>Description</th>
+          <th class="admin-th-actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in categories %}
+          <tr>
+            <td><strong>{{ c.name }}</strong></td>
+            <td><code>/categorie/{{ c.slug }}</code></td>
+            <td>{{ product_counts.get(c.id, 0) }}</td>
+            <td class="admin-td-desc">{{ c.description | truncate(90) if c.description else "—" }}</td>
+            <td class="admin-td-actions">
+              <a href="/admin/categories/{{ c.id }}/modifier" class="admin-icon-btn" title="Modifier">{{ icon("edit", "w-4 h-4") }}</a>
+              <form method="post" action="/admin/categories/{{ c.id }}/supprimer" class="admin-inline-form"
+                    data-confirm="Supprimer « {{ c.name }} » ? Ses modèles resteront, sans catégorie.">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="admin-icon-btn admin-icon-btn--danger" title="Supprimer">{{ icon("trash", "w-4 h-4") }}</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5" class="admin-empty">Aucune catégorie. Créez-en une pour organiser le catalogue.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

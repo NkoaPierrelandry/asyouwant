@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/product_card.html" import product_card %}
+
+{% block title %}{{ product.name }} — {{ site_name }}{% endblock %}
+{% block meta_description %}{{ product.name }} — {{ product.description | default("", true) | truncate(150) }} Découvrez cette création de l'atelier {{ site_name }}.{% endblock %}
+
+{% block content %}
+<section class="container detail-wrap">
+  <nav class="breadcrumb" aria-label="Fil d'Ariane">
+    <a href="/">Accueil</a>
+    <span class="sep">/</span>
+    <a href="/catalogue">Catalogue</a>
+    {% if product.category %}
+      <span class="sep">/</span>
+      <a href="/categorie/{{ product.category.slug }}">{{ product.category.name }}</a>
+    {% endif %}
+    <span class="sep">/</span>
+    <span aria-current="page">{{ product.name }}</span>
+  </nav>
+
+  <div class="detail-grid">
+    {#- Galerie : grand visuel + vignettes. Le fondu d'arrivée est assuré
+        par le reveal « voile » et le squelette tissu du conteneur. -#}
+    <div data-reveal="voile">
+      <figure class="framed">
+        <div class="framed-img">
+          {% set main_img = product.primary_image %}
+          {% if main_img %}
+            <img id="main-product-image" src="/static/{{ main_img.image_path }}"
+                 alt="{{ main_img.alt_text or product.name }}">
+          {% else %}
+            <div style="display:flex;align-items:center;justify-content:center;height:100%;color:var(--grege)">
+              {{ icon("scissors", "w-7 h-7") }}
+            </div>
+          {% endif %}
+        </div>
+      </figure>
+
+      {% if product.images | length > 1 %}
+        <div class="thumbnails" role="list" aria-label="Photographies du produit">
+          {% for image in product.images %}
+            <button type="button"
+                    class="thumbnail {% if loop.first %}is-active{% endif %}"
+                    data-image-src="/static/{{ image.image_path }}"
+                    data-image-alt="{{ image.alt_text or product.name }}"
+                    aria-label="Voir la photo {{ loop.index }}">
+              <img src="/static/{{ image.image_path }}" alt="{{ image.alt_text or product.name }}" loading="lazy">
+            </button>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    {#- Détails (colonne collante sur desktop) -#}
+    <div class="detail-info" data-reveal style="--reveal-delay:.12s">
+      <p class="detail-cat">
+        {{ product.category.name if product.category else "Pièce unique" }}
+      </p>
+      <h1 class="detail-title">{{ product.name }}</h1>
+
+      <div class="detail-price-row">
+        <p class="detail-price">{{ product.price | format_price(product.currency) }}</p>
+        {% if product.status == 'available' %}
+          <span class="status-chip"><span class="dot"></span>{{ product.status | status_label }}</span>
+        {% elif product.status == 'made_to_order' %}
+          <span class="status-chip status-chip--order"><span class="dot"></span>{{ product.status | status_label }}</span>
+        {% else %}
+          <span class="status-chip status-chip--off"><span class="dot"></span>{{ product.status | status_label }}</span>
+        {% endif %}
+      </div>
+
+      {% if product.description %}
+        <p class="detail-desc">{{ product.description }}</p>
+      {% endif %}
+
+      <ul class="spec-list">
+        <li>
+          <span class="spec-key">Catégorie</span>
+          <span class="spec-value">{{ product.category.name if product.category else "—" }}</span>
+        </li>
+        <li>
+          <span class="spec-key">Disponibilité</span>
+          <span class="spec-value">{{ product.status | status_label }}</span>
+        </li>
+        <li>
+          <span class="spec-key">Confection</span>
+          <span class="spec-value">Fait main, à la commande</span>
+        </li>
+        <li>
+          <span class="spec-key">Référence</span>
+          <span class="spec-value"><span class="ref">AYW-{{ "%04d" | format(product.id) }}</span></span>
+        </li>
+      </ul>
+
+      <div class="detail-actions">
+        <a href="{{ whatsapp_link }}" target="_blank" rel="noopener" class="btn btn--wa btn--block" data-magnetic>
+          {{ icon("whatsapp", "w-5 h-5") }}
+          Commander « {{ product.name }} »
+        </a>
+        <p class="detail-note">
+          Votre message est préparé automatiquement : vérifiez-le puis envoyez-le dans WhatsApp.
+          L'atelier vous répond avec les délais et les modalités.
+        </p>
+        <a href="/catalogue" class="link-line detail-back">
+          {{ icon("arrow-left", "w-4 h-4") }} Retour au catalogue
+        </a>
+      </div>
+    </div>
+  </div>
+
+  {#- Suggestions -#}
+  {% if related_products %}
+    <div class="section section--tight related-band">
+      <div class="section-head" data-reveal>
+        <div>
+          <p class="kicker">Suggestions</p>
+          <h2 class="section-title" data-split><em>Vous aimerez aussi</em></h2>
+        </div>
+        {% if product.category %}
+          <a href="/categorie/{{ product.category.slug }}" class="section-link">
+            Toute la collection {{ icon("arrow-right", "w-4 h-4") }}
+          </a>
+        {% endif %}
+      </div>
+      <div class="product-grid stagger">
+        {% for related in related_products %}
+          {{ product_card(related, rank_map.get(related.id) if rank_map is defined else None) }}
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

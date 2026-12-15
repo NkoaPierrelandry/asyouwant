@@ -1,0 +1,75 @@
+{% extends "admin/base_admin.html" %}
+{% from "partials/icons.html" import icon %}
+
+{% block title %}{{ "Modifier" if testimonial else "Nouveau" }} témoignage — Administration {{ site_name }}{% endblock %}
+{% block nav_testimonials %}is-active{% endblock %}
+{% block topbar_title %}{{ "Témoignage de " ~ testimonial.author_name if testimonial else "Nouveau témoignage" }}{% endblock %}
+
+{% block content %}
+<div class="admin-page-head">
+  <div>
+    <h1 class="admin-h1">{{ "Modifier le témoignage" if testimonial else "Nouveau témoignage" }}</h1>
+    <p class="admin-lead">Un témoignage publié apparaît dans le carrousel de l'accueil.</p>
+  </div>
+  <div class="admin-head-actions">
+    <a href="/admin/temoignages" class="admin-btn admin-btn--ghost">{{ icon("arrow-left", "w-4 h-4") }} Retour</a>
+  </div>
+</div>
+
+{% if error %}
+  <div class="admin-flash admin-flash--err" role="alert">{{ icon("close", "w-4 h-4") }} {{ error }}</div>
+{% endif %}
+
+<form method="post"
+      action="{{ '/admin/temoignages/' ~ testimonial.id ~ '/modifier' if testimonial else '/admin/temoignages/nouveau' }}"
+      class="admin-form-narrow">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="admin-panel">
+    <div class="admin-panel-head"><h2 class="admin-h2">Témoignage</h2></div>
+    <div class="admin-fieldset">
+      <div class="admin-field">
+        <label for="t-author">Nom de l'auteur <span class="req">*</span></label>
+        <input id="t-author" name="author_name" type="text" required maxlength="120"
+               value="{{ testimonial.author_name if testimonial else '' }}" placeholder="Ex. : Marlyse Ngo Bassong">
+      </div>
+      <div class="admin-field">
+        <label for="t-role">Rôle / ville</label>
+        <input id="t-role" name="author_role" type="text" maxlength="160"
+               value="{{ testimonial.author_role if testimonial else '' }}" placeholder="Ex. : Cliente — Douala">
+      </div>
+      <div class="admin-field">
+        <label for="t-quote">Témoignage <span class="req">*</span></label>
+        <textarea id="t-quote" name="quote" rows="5" required maxlength="1200"
+                  placeholder="« … »">{{ testimonial.quote if testimonial else '' }}</textarea>
+      </div>
+      <div class="admin-fieldset--row">
+        <div class="admin-field admin-field--narrow">
+          <label for="t-rating">Note</label>
+          <select id="t-rating" name="rating">
+            {% for value in [5, 4, 3, 2, 1] %}
+              <option value="{{ value }}" {% if (testimonial.rating if testimonial else 5) == value %}selected{% endif %}>{{ value }} étoile{{ "s" if value > 1 }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="admin-field admin-field--narrow">
+          <label for="t-position">Ordre d'affichage</label>
+          <input id="t-position" name="position" type="number" min="0" max="99" step="1"
+                 value="{{ testimonial.position if testimonial else 0 }}">
+          <p class="admin-field-hint">Plus petit = affiché en premier.</p>
+        </div>
+        <div class="admin-field admin-field--narrow">
+          <label>Publication</label>
+          <label class="admin-check admin-check--field">
+            <input type="checkbox" name="is_published" value="1" {% if not testimonial or testimonial.is_published %}checked{% endif %}>
+            <span>Publié sur le site</span>
+          </label>
+        </div>
+      </div>
+      <div class="admin-form-actions">
+        <button type="submit" class="admin-btn admin-btn--primary">{{ icon("check", "w-4 h-4") }} {{ "Enregistrer" if testimonial else "Créer le témoignage" }}</button>
+        <a href="/admin/temoignages" class="admin-btn admin-btn--ghost">Annuler</a>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}

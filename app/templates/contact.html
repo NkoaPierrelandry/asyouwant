@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+
+{% block title %}Contact — {{ site_name }}{% endblock %}
+{% block meta_description %}Contactez l'atelier {{ site_name }} : WhatsApp, téléphone, e-mail et horaires. Réponse rapide pour vos commandes sur mesure à {{ atelier_address }}.{% endblock %}
+
+{% block nav_contact %}is-active{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Fil d'Ariane">
+      <a href="/">Accueil</a>
+      <span class="sep">/</span>
+      <span aria-current="page">Contact</span>
+    </nav>
+    <h1 class="page-title" data-split>Parlons de votre <em>projet</em></h1>
+    <p class="page-lead" data-reveal>
+      Le moyen le plus rapide de joindre l'atelier est WhatsApp : décrivez votre besoin,
+      nous répondons en général le jour même.
+    </p>
+  </div>
+</section>
+
+<section class="section section--after-head">
+  <div class="container">
+    <div class="contact-grid">
+      <a href="{{ whatsapp_generic_link }}" target="_blank" rel="noopener"
+         class="contact-card contact-card--dark" data-reveal data-cursor-text="Ouvrir">
+        <span class="contact-icon">{{ icon("whatsapp", "w-5 h-5") }}</span>
+        <h2 class="contact-title">WhatsApp <span class="contact-tag">Recommandé</span></h2>
+        <p class="contact-text">Commandes, mesures, délais et photos : tout se discute en un message.</p>
+        <p class="link-line">Ouvrir la conversation {{ icon("arrow-right", "w-4 h-4") }}</p>
+      </a>
+
+      <div class="contact-card" data-reveal style="--reveal-delay:.08s">
+        <span class="contact-icon">{{ icon("phone", "w-5 h-5") }}</span>
+        <h2 class="contact-title">Téléphone</h2>
+        <p class="contact-text">Disponible pendant les heures d'ouverture de l'atelier.</p>
+        <p class="contact-value">{{ contact_phone_display }}</p>
+      </div>
+
+      <div class="contact-card" data-reveal style="--reveal-delay:.16s">
+        <span class="contact-icon">{{ icon("mail", "w-5 h-5") }}</span>
+        <h2 class="contact-title">E-mail</h2>
+        <p class="contact-text">Pour les demandes détaillées et les collaborations.</p>
+        <p class="contact-value"><a href="mailto:{{ contact_email }}" class="link-line">{{ contact_email }}</a></p>
+      </div>
+    </div>
+
+    <div class="contact-lower">
+      <div class="info-card" data-reveal>
+        <h2 class="info-title">
+          <span class="contact-icon">{{ icon("pin", "w-4 h-4") }}</span>
+          L'atelier
+        </h2>
+        <p class="info-line" style="margin-top:20px">{{ atelier_address }}</p>
+        <p class="info-line">{{ icon("clock", "w-4 h-4") }} {{ opening_hours }}</p>
+        <p class="info-hint">Sur rendez-vous pour les essayages et les commandes personnalisées.</p>
+        <p class="info-foot">
+          {{ icon("sparkle", "w-4 h-4") }}
+          <span>Réponse en général le jour même. Devis, mesures et essayages :
+          tout se convient sans engagement, à l'atelier ou sur WhatsApp.</span>
+        </p>
+      </div>
+
+      {#- Mini-formulaire : prépare un message WhatsApp, sans collecte de données (DPR §10.5) -#}
+      <div class="info-card" data-reveal style="--reveal-delay:.08s">
+        <h2 class="form-title">Écrire à l'atelier</h2>
+        <p class="form-hint">Ce formulaire prépare votre message WhatsApp — rien n'est enregistré sur le site.</p>
+        <form id="whatsapp-form" data-whatsapp-number="{{ whatsapp_number }}">
+          <div class="field">
+            <label for="wf-name">Votre prénom</label>
+            <input id="wf-name" name="name" type="text" required maxlength="60" placeholder="Ex. : Marie">
+          </div>
+          <div class="field">
+            <label for="wf-message">Votre projet</label>
+            <textarea id="wf-message" name="message" required maxlength="600" rows="4"
+                      placeholder="Ex. : je voudrais une robe longue en wax pour une cérémonie dans 3 semaines…"></textarea>
+          </div>
+          <button type="submit" class="btn btn--wa btn--block" style="margin-top:24px" data-magnetic>
+            {{ icon("whatsapp", "w-4 h-4") }} Préparer mon message
+          </button>
+          <p id="whatsapp-form-status" class="form-status hidden" role="status">
+            WhatsApp s'ouvre dans un nouvel onglet avec votre message prérempli.
+          </p>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+{#- Ce qu'on dit de l'atelier : trois témoignages publiés -#}
+{% if testimonials %}
+<section class="section section--tight" aria-label="Témoignages">
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <div>
+        <p class="kicker">Avant de nous écrire</p>
+        <h2 class="section-title" data-split>Ce qu'on dit de <em>l'atelier</em></h2>
+      </div>
+    </div>
+    <div class="testimonial-grid">
+      {% for t in testimonials %}
+        <figure class="testimonial testimonial--static" data-reveal style="--reveal-delay:{{ loop.index0 * 0.08 }}s">
+          <span class="testimonial-quote" aria-hidden="true">{{ icon("quote", "w-7 h-7") }}</span>
+          <blockquote class="testimonial-text">{{ t.quote }}</blockquote>
+          <figcaption class="testimonial-meta">
+            <span class="testimonial-avatar" aria-hidden="true">{{ t.initials }}</span>
+            <span class="testimonial-who">
+              <strong>{{ t.author_name }}</strong>
+              <small>{{ t.author_role }}</small>
+            </span>
+            <span class="testimonial-stars" aria-label="{{ t.rating }} étoiles sur 5">
+              {% for _ in range(t.rating) %}{{ icon("star", "w-3 h-3") }}{% endfor %}
+            </span>
+          </figcaption>
+        </figure>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

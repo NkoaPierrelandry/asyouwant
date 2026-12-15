@@ -1,0 +1,423 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/product_card.html" import product_card %}
+
+{% block title %}{{ site_name }} — Atelier de couture sur mesure à {{ atelier_address }}{% endblock %}
+{% block meta_description %}Découvrez les créations de l'atelier {{ site_name }} : robes, ensembles et accessoires en wax et ankara, confectionnés à la main et sur mesure. Commandez directement sur WhatsApp.{% endblock %}
+
+{% block content %}
+{#- Hero cinétique : vidéo de fond (boucle cinématique maison), typographie
+    géante révélée ligne par ligne, badge circulaire rotatif -#}
+<section class="hero hero--video">
+  <div class="hero-media">
+    <video class="hero-video" autoplay muted loop playsinline
+           poster="/static/videos/hero-loop.jpg"
+           aria-hidden="true" tabindex="-1">
+      <source src="/static/videos/hero-loop.mp4" type="video/mp4">
+      <img src="/static/images/hero.jpg" alt="Deux modèles portant des créations de l'atelier {{ site_name }}">
+    </video>
+    <div class="hero-veil" aria-hidden="true"></div>
+  </div>
+
+  <div class="container hero-inner">
+    <p class="hero-kicker" data-reveal>
+      {{ icon("sparkle", "w-4 h-4") }}
+      Atelier de couture — {{ atelier_address.split(",")[0] }}
+    </p>
+    <h1 class="hero-title">
+      <span class="kinetic-line" style="--line:0"><span>L'élégance,</span></span>
+      <span class="kinetic-line" style="--line:1"><span><em>taillée</em> pour vous.</span></span>
+    </h1>
+    <p class="hero-lead" data-reveal style="--reveal-delay:.5s">
+      Des pièces uniques en wax et ankara, confectionnées à la main dans notre atelier.
+      Choisissez un modèle du podium ou imaginez le vôtre — nous le cousons sur mesure.
+    </p>
+    <div class="hero-actions" data-reveal style="--reveal-delay:.62s">
+      <a href="/podium" class="btn btn--gold" data-magnetic>
+        Voir le podium
+        <span class="btn-arrow">{{ icon("arrow-right", "w-4 h-4") }}</span>
+      </a>
+      <a href="{{ whatsapp_generic_link }}" target="_blank" rel="noopener" class="btn btn--outline-light" data-magnetic>
+        {{ icon("whatsapp", "w-4 h-4") }}
+        Commander sur mesure
+      </a>
+    </div>
+  </div>
+
+  {#- Badge circulaire rotatif — signature de la maison -#}
+  <div class="hero-badge" data-reveal style="--reveal-delay:.9s" aria-hidden="true">
+    <svg viewBox="0 0 100 100">
+      <defs>
+        <path id="badge-circle" d="M 50,50 m -38,0 a 38,38 0 1,1 76,0 a 38,38 0 1,1 -76,0"></path>
+      </defs>
+      <text><textPath href="#badge-circle">Sur mesure • Fait main • Wax •&#160;</textPath></text>
+    </svg>
+    <span class="hero-badge-core">{{ icon("scissors", "w-5 h-5") }}</span>
+  </div>
+
+  <div class="hero-scroll" aria-hidden="true"></div>
+
+  {#- Bandeau de réassurance -#}
+  <div class="hero-strip">
+    <div class="container">
+      <div class="hero-strip-inner">
+        <p class="hero-strip-item"><span class="dot" aria-hidden="true"></span> Sur mesure</p>
+        <p class="hero-strip-item"><span class="dot" aria-hidden="true"></span> Wax &amp; Ankara</p>
+        <p class="hero-strip-item"><span class="dot" aria-hidden="true"></span> Fait main à {{ atelier_address.split(",")[0] }}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{#- Le ruban doré découpe nettement le hero (noir) des statistiques (noir) :
+    deux blocs sombres ne se touchent jamais sans une couture claire. -#}
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <span class="marquee-chunk">
+      Podium de l'atelier <span class="sep">•</span> Sur mesure <span class="sep">•</span> Wax &amp; Ankara <span class="sep">•</span> Pièces uniques
+      <span class="sep">•</span> Fait main à {{ atelier_address.split(",")[0] }} <span class="sep">•</span>
+    </span>
+    <span class="marquee-chunk">
+      Podium de l'atelier <span class="sep">•</span> Sur mesure <span class="sep">•</span> Wax &amp; Ankara <span class="sep">•</span> Pièces uniques
+      <span class="sep">•</span> Fait main à {{ atelier_address.split(",")[0] }} <span class="sep">•</span>
+    </span>
+  </div>
+</div>
+
+{#- Compteurs : l'atelier en chiffres, animés à l'entrée dans l'écran -#}
+<section class="stats-band" aria-label="L'atelier en chiffres">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat" data-reveal style="--reveal-delay:0s">
+        <p class="stat-value"><span data-count="{{ catalog_count }}">0</span></p>
+        <p class="stat-label">créations au catalogue</p>
+      </div>
+      <div class="stat" data-reveal style="--reveal-delay:.08s">
+        <p class="stat-value"><span data-count="{{ ranked_products | length }}">0</span></p>
+        <p class="stat-label">modèles classés au podium</p>
+      </div>
+      <div class="stat" data-reveal style="--reveal-delay:.16s">
+        <p class="stat-value"><span data-count="{{ testimonial_stats.average }}" data-decimals="1">0</span><span class="stat-unit">/5</span></p>
+        <p class="stat-label">note moyenne · {{ testimonial_stats.count }} avis</p>
+      </div>
+      <div class="stat" data-reveal style="--reveal-delay:.24s">
+        <p class="stat-value"><span data-count="100">0</span><span class="stat-unit">%</span></p>
+        <p class="stat-label">confectionné à la main</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+{#- ============================================================
+    LE PODIUM — les meilleurs modèles de l'atelier, classés
+    N°2 à gauche, N°1 au centre (surélevé), N°3 à droite.
+    Rail latéral éditorial « 01 » + filet de couture.
+   ============================================================ -#}
+<section class="section podium-section" id="podium">
+  <span class="side-rail" aria-hidden="true">01 · Palmarès</span>
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <div>
+        <p class="kicker">Le palmarès</p>
+        <h2 class="section-title" data-split>Les meilleurs <em>modèles</em>, classés</h2>
+      </div>
+      <a href="/podium" class="section-link">
+        Tout le palmarès
+        {{ icon("arrow-right", "w-4 h-4") }}
+      </a>
+    </div>
+
+    {% if ranked_products | length >= 3 %}
+      {% set p1 = ranked_products[0] %}
+      {% set p2 = ranked_products[1] %}
+      {% set p3 = ranked_products[2] %}
+      <div class="podium">
+        {#- Deuxième -#}
+        <article class="podium-card podium-card--2" data-reveal style="--reveal-delay:.1s" data-tilt>
+          <div class="podium-photo">
+            {% set img2 = p2.primary_image %}
+            {% if img2 %}<img src="/static/{{ img2.image_path }}" alt="{{ img2.alt_text or p2.name }}" loading="lazy">{% endif %}
+            <span class="podium-medal">Argent</span>
+          </div>
+          <div class="podium-base" data-cursor-text="Voir">
+            <a href="/articles/{{ p2.slug }}" class="podium-step" aria-label="Voir la 2e place : {{ p2.name }}">
+              <span class="podium-rank">N°2</span>
+              <span class="podium-score">{{ p2.rank_score }}</span>
+            </a>
+          </div>
+          <h3 class="podium-name"><a href="/articles/{{ p2.slug }}">{{ p2.name }}</a></h3>
+          <p class="podium-cat">{{ p2.category.name if p2.category else "Pièce unique" }} · {{ p2.price | format_price(p2.currency) }}</p>
+        </article>
+
+        {#- Première — la championne -#}
+        <article class="podium-card podium-card--1" data-reveal style="--reveal-delay:0s" data-tilt>
+          <span class="podium-crown" aria-hidden="true">{{ icon("trophy", "w-6 h-6") }}</span>
+          <div class="podium-photo">
+            {% set img1 = p1.primary_image %}
+            {% if img1 %}<img src="/static/{{ img1.image_path }}" alt="{{ img1.alt_text or p1.name }}" loading="lazy">{% endif %}
+            <span class="podium-medal podium-medal--gold">Or</span>
+          </div>
+          <div class="podium-base" data-cursor-text="Voir">
+            <a href="/articles/{{ p1.slug }}" class="podium-step" aria-label="Voir la 1re place : {{ p1.name }}">
+              <span class="podium-rank">N°1</span>
+              <span class="podium-score">{{ p1.rank_score }}</span>
+            </a>
+          </div>
+          <h3 class="podium-name"><a href="/articles/{{ p1.slug }}">{{ p1.name }}</a></h3>
+          <p class="podium-cat">{{ p1.category.name if p1.category else "Pièce unique" }} · {{ p1.price | format_price(p1.currency) }}</p>
+        </article>
+
+        {#- Troisième -#}
+        <article class="podium-card podium-card--3" data-reveal style="--reveal-delay:.2s" data-tilt>
+          <div class="podium-photo">
+            {% set img3 = p3.primary_image %}
+            {% if img3 %}<img src="/static/{{ img3.image_path }}" alt="{{ img3.alt_text or p3.name }}" loading="lazy">{% endif %}
+            <span class="podium-medal podium-medal--bronze">Bronze</span>
+          </div>
+          <div class="podium-base" data-cursor-text="Voir">
+            <a href="/articles/{{ p3.slug }}" class="podium-step" aria-label="Voir la 3e place : {{ p3.name }}">
+              <span class="podium-rank">N°3</span>
+              <span class="podium-score">{{ p3.rank_score }}</span>
+            </a>
+          </div>
+          <h3 class="podium-name"><a href="/articles/{{ p3.slug }}">{{ p3.name }}</a></h3>
+          <p class="podium-cat">{{ p3.category.name if p3.category else "Pièce unique" }} · {{ p3.price | format_price(p3.currency) }}</p>
+        </article>
+      </div>
+    {% else %}
+      <div class="empty-state">
+        <span class="icon-ring">{{ icon("trophy", "w-6 h-6") }}</span>
+        <h2 class="empty-title">Le palmarès se construit</h2>
+        <p class="empty-text">
+          Les modèles classés apparaîtront ici dès que l'atelier aura attribué
+          ses scores depuis l'espace d'administration.
+        </p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+{#- Couture dorée : sépare le podium de la sélection -#}
+<div class="stitch-divider" aria-hidden="true"><span class="stitch-divider-needle">{{ icon("scissors", "w-3 h-3") }}</span></div>
+
+{#- ============================================================
+    NOUVEAUTÉS — grille éditoriale asymétrique : la première
+    pièce occupe une grande carte magazine, les suivantes sont
+    décalées verticalement (effet « tissage »).
+   ============================================================ -#}
+<section class="section">
+  <span class="side-rail" aria-hidden="true">02 · Sélection</span>
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <div>
+        <p class="kicker">La sélection</p>
+        <h2 class="section-title" data-split>Nouveautés de <em>l'atelier</em></h2>
+      </div>
+      <a href="/catalogue" class="section-link">
+        Voir tout le catalogue
+        {{ icon("arrow-right", "w-4 h-4") }}
+      </a>
+    </div>
+    <div class="product-grid product-grid--editorial stagger">
+      {% for product in new_products %}
+        {{ product_card(product, rank_map.get(product.id), loop.index) }}
+      {% else %}
+        <div class="empty-state">
+          <span class="icon-ring">{{ icon("scissors", "w-6 h-6") }}</span>
+          <h2 class="empty-title">Le catalogue se prépare</h2>
+          <p class="empty-text">
+            Les créations arrivent bientôt. Contactez l'atelier pour découvrir
+            les pièces disponibles et commander sur mesure.
+          </p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{#- ============================================================
+    VIDÉO STRATÉGIQUE — « L'atelier en mouvement »
+    Pleine largeur, révélée par un masque cinématique au scroll.
+   ============================================================ -#}
+<section class="video-section" aria-label="L'atelier en mouvement">
+  <span class="side-rail side-rail--dark" aria-hidden="true">03 · Coulisses</span>
+  <div class="container">
+    <div class="section-head section-head--center" data-reveal>
+      <div>
+        <p class="kicker kicker--light">Dans les coulisses</p>
+        <h2 class="section-title" data-split>L'atelier en <em>mouvement</em></h2>
+      </div>
+    </div>
+  </div>
+  <div class="video-stage" data-video-reveal>
+    <video class="cinema-video" muted loop playsinline preload="metadata"
+           poster="/static/videos/atelier-motion.jpg"
+           data-autoplay-when-visible aria-label="Boucle vidéo : gestes de couture et créations de l'atelier">
+      <source src="/static/videos/atelier-motion.mp4" type="video/mp4">
+    </video>
+    <div class="video-veil" aria-hidden="true"></div>
+    <p class="video-caption" data-reveal>
+      <span class="video-caption-badge">{{ icon("play", "w-4 h-4") }} Boucle maison</span>
+      Chaque pièce passe entre nos mains : coupe, assemblage, finitions.
+    </p>
+  </div>
+</section>
+
+{#- Index des collections : rangées éditoriales avec aperçu flottant -#}
+<section class="section">
+  <span class="side-rail" aria-hidden="true">04 · Collections</span>
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <div>
+        <p class="kicker">Collections</p>
+        <h2 class="section-title" data-split>Explorez par <em>catégorie</em></h2>
+      </div>
+    </div>
+    <div class="index-list" data-reveal>
+      {% for category in categories %}
+        {% set sample = new_products | selectattr("category.slug", "equalto", category.slug) | list | first %}
+        <a href="/categorie/{{ category.slug }}" class="index-row"
+           {% if sample and sample.primary_image %}data-preview="/static/{{ sample.primary_image.image_path }}" data-cursor-text="Explorer"{% endif %}>
+          <span class="index-num">{{ "%02d" | format(loop.index) }}</span>
+          <span class="index-name">{{ category.name }}</span>
+          <span class="index-desc">{{ category.description }}</span>
+          <span class="index-arrow">{{ icon("arrow-right", "w-4 h-4") }}</span>
+        </a>
+      {% else %}
+        <p class="index-desc" style="display:block;padding-block:24px">Les catégories seront définies avec l'atelier.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{#- Présentation de l'atelier : photo en parallaxe + atouts -#}
+<section class="section">
+  <span class="side-rail" aria-hidden="true">05 · Savoir-faire</span>
+  <div class="container split">
+    <div class="frame" data-reveal="voile">
+      <img src="/static/images/atelier/atelier-1.jpg" alt="L'atelier de couture : machine à coudre et rouleaux de tissu wax" loading="lazy" data-parallax="0.06">
+      <p class="frame-caption">
+        <strong>100 % fait main</strong>
+        <span>avec amour et précision</span>
+      </p>
+    </div>
+    <div data-reveal style="--reveal-delay:.15s">
+      <p class="kicker">L'atelier</p>
+      <h2 class="section-title" data-split style="margin-top:14px">
+        Un savoir-faire artisanal,<br>une écoute <em>attentive</em>
+      </h2>
+      <p class="page-lead" style="margin-top:22px">
+        Dans notre atelier, chaque vêtement commence par une discussion : vos envies,
+        vos mesures, l'occasion. Nous sélectionnons ensuite les tissus — wax, ankara,
+        bazin ou soie — puis nous confectionnons votre pièce à la main.
+      </p>
+      <ul class="feature-list">
+        <li>
+          {{ icon("scissors", "w-5 h-5") }}
+          <div>
+            <p class="feature-title">Coupes sur mesure</p>
+            <p class="feature-text">Chaque pièce est ajustée à vos mesures, sans frais cachés.</p>
+          </div>
+        </li>
+        <li>
+          {{ icon("sparkle", "w-5 h-5") }}
+          <div>
+            <p class="feature-title">Tissus sélectionnés</p>
+            <p class="feature-text">Wax authentique et matières nobles, choisis avec l'atelier.</p>
+          </div>
+        </li>
+        <li>
+          {{ icon("whatsapp", "w-5 h-5") }}
+          <div>
+            <p class="feature-title">Suivi sur WhatsApp</p>
+            <p class="feature-text">Avancement, essayage et livraison : tout se suit simplement.</p>
+          </div>
+        </li>
+      </ul>
+      <a href="/atelier" class="btn btn--outline" style="margin-top:36px" data-magnetic>
+        Découvrir l'atelier
+        <span class="btn-arrow">{{ icon("arrow-right", "w-4 h-4") }}</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+{#- ============================================================
+    TÉMOIGNAGES — carrousel à défilement accroché (scroll-snap),
+    autoplay discret, étoiles dorées, avatars typographiques.
+   ============================================================ -#}
+{% if testimonials %}
+<section class="section section--noir testimonials-section" aria-label="Témoignages de nos clientes et clients">
+  <span class="side-rail side-rail--dark" aria-hidden="true">06 · Avis</span>
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <div>
+        <p class="kicker kicker--light">Elles &amp; ils nous font confiance</p>
+        <h2 class="section-title" data-split>Des clientes <em>éloquentes</em></h2>
+      </div>
+      <div class="testimonials-rating" data-reveal>
+        <span class="rating-stars" aria-hidden="true">
+          {% for _ in range(5) %}{{ icon("star", "w-4 h-4") }}{% endfor %}
+        </span>
+        <span class="rating-text"><strong>{{ testimonial_stats.average }}</strong>/5 · {{ testimonial_stats.count }} avis vérifiés</span>
+      </div>
+    </div>
+
+    <div class="testimonials-wrap" data-reveal>
+      <div class="testimonials-track" id="testimonials-track" tabindex="0" aria-label="Défiler les témoignages">
+        {% for t in testimonials %}
+          <figure class="testimonial" aria-label="Témoignage de {{ t.author_name }}">
+            <span class="testimonial-quote" aria-hidden="true">{{ icon("quote", "w-7 h-7") }}</span>
+            <blockquote class="testimonial-text">{{ t.quote }}</blockquote>
+            <figcaption class="testimonial-meta">
+              <span class="testimonial-avatar" aria-hidden="true">{{ t.initials }}</span>
+              <span class="testimonial-who">
+                <strong>{{ t.author_name }}</strong>
+                <small>{{ t.author_role }}</small>
+              </span>
+              <span class="testimonial-stars" aria-label="{{ t.rating }} étoiles sur 5">
+                {% for _ in range(t.rating) %}{{ icon("star", "w-3 h-3") }}{% endfor %}
+              </span>
+            </figcaption>
+          </figure>
+        {% endfor %}
+      </div>
+
+      <div class="testimonials-nav">
+        <button type="button" class="testi-arrow" id="testi-prev" aria-label="Témoignage précédent">
+          {{ icon("arrow-left", "w-5 h-5") }}
+        </button>
+        <div class="testi-dots" id="testi-dots" role="tablist" aria-label="Choisir un témoignage"></div>
+        <button type="button" class="testi-arrow" id="testi-next" aria-label="Témoignage suivant">
+          {{ icon("arrow-right", "w-5 h-5") }}
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{#- Appel à l'action : encadré cousu d'un fil doré animé.
+    La section porte le rythme vertical standard : le bloc ne touche
+    ni le bloc précédent ni le pied de page. -#}
+<section class="section section--tight">
+  <div class="container">
+    <div class="cta-band" data-reveal>
+      <div class="cta-band-inner">
+        <p class="cta-ornament">{{ icon("sparkle", "w-5 h-5") }}</p>
+        <h2 class="cta-title" data-split>Une idée en tête ?<br>Nous la <em>confectionnons</em>.</h2>
+        <p class="cta-text">
+          Décrivez votre projet sur WhatsApp : modèle, tissu, occasion. L'atelier vous
+          répond avec un délai et un devis, sans engagement.
+        </p>
+        <div class="cta-actions">
+          <a href="{{ whatsapp_generic_link }}" target="_blank" rel="noopener" class="btn btn--gold" data-magnetic>
+            {{ icon("whatsapp", "w-4 h-4") }} Démarrer sur WhatsApp
+          </a>
+          <a href="/contact" class="btn btn--outline-light" data-magnetic>Voir le contact</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

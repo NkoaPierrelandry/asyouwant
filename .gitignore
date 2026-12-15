@@ -1,0 +1,42 @@
+# Environnement virtuel
+venv/
+.venv/
+
+# Secrets — ne JAMAIS publier .env (TPR §17.1)
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# Base de données locale de développement
+*.db
+*.sqlite3
+
+# Sauvegardes locales
+*.dump
+
+# Divers
+.DS_Store
+node_modules/
+
+# Secrets et fichiers d'environnement
+.env*
+!.env.example
+*.pem
+*.key
+
+# Configuration locale Vercel
+.vercel/
+
+# Autres bases locales
+*.sqlite
+*.bak
+*.old

@@ -1,0 +1,81 @@
+{% extends "admin/base_admin.html" %}
+{% from "partials/icons.html" import icon %}
+
+{% block title %}Témoignages — Administration {{ site_name }}{% endblock %}
+{% block nav_testimonials %}is-active{% endblock %}
+{% block topbar_title %}Témoignages{% endblock %}
+
+{% block content %}
+<div class="admin-page-head">
+  <div>
+    <h1 class="admin-h1">Témoignages</h1>
+    <p class="admin-lead">{{ testimonials | length }} témoignage(s) — seuls les publiés apparaissent sur le site.</p>
+  </div>
+  <div class="admin-head-actions">
+    <a href="/admin/temoignages/nouveau" class="admin-btn admin-btn--primary">{{ icon("plus", "w-4 h-4") }} Nouveau témoignage</a>
+  </div>
+</div>
+
+<div class="admin-panel">
+  <div class="admin-table-wrap">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Auteur</th>
+          <th>Note</th>
+          <th>Témoignage</th>
+          <th>État</th>
+          <th>Ordre</th>
+          <th class="admin-th-actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in testimonials %}
+          <tr class="{{ 'admin-row-pending' if not t.is_published }}">
+            <td>
+              <div class="admin-cell-product">
+                <span class="admin-avatar">{{ t.initials }}</span>
+                <span>
+                  <strong>{{ t.author_name }}</strong>
+                  <small>{{ t.author_role or "—" }}</small>
+                </span>
+              </div>
+            </td>
+            <td>
+              <span class="admin-stars" aria-label="{{ t.rating }} sur 5">
+                {% for _ in range(t.rating) %}{{ icon("star", "w-3 h-3") }}{% endfor %}
+              </span>
+            </td>
+            <td class="admin-td-desc">« {{ t.quote | truncate(110) }} »</td>
+            <td>
+              {% if t.is_published %}
+                <span class="admin-badge admin-badge--ok">Publié</span>
+              {% else %}
+                <span class="admin-badge admin-badge--warn">En attente</span>
+              {% endif %}
+            </td>
+            <td>{{ t.position if t.position else "—" }}</td>
+            <td class="admin-td-actions">
+              <a href="/admin/temoignages/{{ t.id }}/modifier" class="admin-icon-btn" title="Modifier">{{ icon("edit", "w-4 h-4") }}</a>
+              <form method="post" action="/admin/temoignages/{{ t.id }}/publication" class="admin-inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="admin-icon-btn {{ 'admin-icon-btn--gold' if not t.is_published }}"
+                        title="{{ 'Dépublier' if t.is_published else 'Publier' }}">
+                  {{ icon("eye", "w-4 h-4") }}
+                </button>
+              </form>
+              <form method="post" action="/admin/temoignages/{{ t.id }}/supprimer" class="admin-inline-form"
+                    data-confirm="Supprimer le témoignage de {{ t.author_name }} ?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="admin-icon-btn admin-icon-btn--danger" title="Supprimer">{{ icon("trash", "w-4 h-4") }}</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="admin-empty">Aucun témoignage. Les avis clients envoyés par l'atelier apparaîtront ici.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

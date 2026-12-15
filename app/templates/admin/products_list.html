@@ -1,0 +1,111 @@
+{% extends "admin/base_admin.html" %}
+{% from "partials/icons.html" import icon %}
+
+{% block title %}Modèles — Administration {{ site_name }}{% endblock %}
+{% block nav_products %}is-active{% endblock %}
+{% block topbar_title %}Modèles{% endblock %}
+
+{% block content %}
+<div class="admin-page-head">
+  <div>
+    <h1 class="admin-h1">Modèles</h1>
+    <p class="admin-lead">{{ products | length }} modèle(s) — visibilité, podium et photos se gèrent ici.</p>
+  </div>
+  <div class="admin-head-actions">
+    <a href="/admin/produits/nouveau" class="admin-btn admin-btn--primary">{{ icon("plus", "w-4 h-4") }} Nouveau modèle</a>
+  </div>
+</div>
+
+<form method="get" action="/admin/produits" class="admin-filters">
+  <div class="admin-field admin-field--search">
+    <label for="f-search">Rechercher</label>
+    <input id="f-search" type="search" name="q" value="{{ search_query }}" placeholder="Nom du modèle…">
+  </div>
+  <div class="admin-field">
+    <label for="f-status">Filtrer</label>
+    <select id="f-status" name="statut">
+      <option value="">Tous les états</option>
+      <option value="actif" {% if status_filter == "actif" %}selected{% endif %}>Visibles</option>
+      <option value="inactif" {% if status_filter == "inactif" %}selected{% endif %}>Masqués</option>
+      <option value="archive" {% if status_filter == "archive" %}selected{% endif %}>Archivés</option>
+    </select>
+  </div>
+  <button type="submit" class="admin-btn admin-btn--ghost admin-btn--align">{{ icon("search", "w-4 h-4") }} Filtrer</button>
+</form>
+
+<div class="admin-panel">
+  <div class="admin-table-wrap">
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>Modèle</th>
+          <th>Catégorie</th>
+          <th>Prix</th>
+          <th>État</th>
+          <th>Podium</th>
+          <th class="admin-th-actions">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in products %}
+          <tr>
+            <td>
+              <div class="admin-cell-product">
+                {% set img = p.primary_image %}
+                {% if img %}<img src="/static/{{ img.image_path }}" alt="" class="admin-thumb">{% endif %}
+                <span>
+                  <strong>{{ p.name }}</strong>
+                  <small>/articles/{{ p.slug }}</small>
+                </span>
+              </div>
+            </td>
+            <td>{{ p.category.name if p.category else "—" }}</td>
+            <td>{{ p.price | format_price(p.currency) }}</td>
+            <td>
+              {% if p.status == "available" %}
+                <span class="admin-badge admin-badge--ok">Disponible</span>
+              {% elif p.status == "made_to_order" %}
+                <span class="admin-badge admin-badge--info">Sur commande</span>
+              {% else %}
+                <span class="admin-badge admin-badge--muted">Archivé</span>
+              {% endif %}
+              {% if p.is_featured %}<span class="admin-badge admin-badge--gold">Mis en avant</span>{% endif %}
+              {% if not p.is_active %}<span class="admin-badge admin-badge--warn">Masqué</span>{% endif %}
+            </td>
+            <td>
+              {% if p.rank_score > 0 %}
+                <span class="admin-badge admin-badge--gold">{{ p.rank_score }} pts</span>
+              {% else %}
+                <span class="admin-muted">—</span>
+              {% endif %}
+            </td>
+            <td class="admin-td-actions">
+              <a href="/admin/produits/{{ p.id }}/modifier" class="admin-icon-btn" title="Modifier">{{ icon("edit", "w-4 h-4") }}</a>
+              <form method="post" action="/admin/produits/{{ p.id }}/bascule" class="admin-inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="champ" value="actif">
+                <button type="submit" class="admin-icon-btn" title="{{ 'Masquer' if p.is_active else 'Rendre visible' }}">
+                  {{ icon("eye", "w-4 h-4") }}
+                </button>
+              </form>
+              <form method="post" action="/admin/produits/{{ p.id }}/bascule" class="admin-inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <input type="hidden" name="champ" value="mis-en-avant">
+                <button type="submit" class="admin-icon-btn {{ 'admin-icon-btn--gold' if p.is_featured }}" title="{{ 'Retirer de la mise en avant' if p.is_featured else 'Mettre en avant' }}">
+                  {{ icon("sparkle", "w-4 h-4") }}
+                </button>
+              </form>
+              <form method="post" action="/admin/produits/{{ p.id }}/supprimer" class="admin-inline-form" data-confirm="Supprimer définitivement « {{ p.name }} » et ses photos ?">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+                <button type="submit" class="admin-icon-btn admin-icon-btn--danger" title="Supprimer">{{ icon("trash", "w-4 h-4") }}</button>
+              </form>
+            </td>
+          </tr>
+        {% else %}
+          <tr><td colspan="6" class="admin-empty">Aucun modèle ne correspond à ces filtres.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

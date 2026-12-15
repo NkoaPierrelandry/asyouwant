@@ -1,0 +1,48 @@
+{#- Page de connexion admin : autonome, sans navigation publique. -#}
+{% from "partials/icons.html" import icon %}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connexion — Administration {{ site_name }}</title>
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%230e0c09'/%3E%3Crect x='7.5' y='7.5' width='49' height='49' fill='none' stroke='%23c09a3e' stroke-width='1.5'/%3E%3Ctext x='32' y='43' font-family='Georgia,serif' font-size='34' font-style='italic' fill='%23ecd28f' text-anchor='middle'%3EA%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/admin.css?v=4.0">
+</head>
+<body class="admin-body admin-body--login">
+  <main class="login-stage">
+    <div class="login-card">
+      <div class="login-brand">
+        <span class="admin-brand-mark admin-brand-mark--lg">A</span>
+        <h1 class="login-title">Espace administrateur</h1>
+        <p class="login-sub">{{ site_name }} — atelier de couture</p>
+      </div>
+
+      {% if error %}
+        <div class="admin-flash admin-flash--err" role="alert">{{ icon("close", "w-4 h-4") }} {{ error }}</div>
+      {% endif %}
+
+      <form method="post" action="/admin/login" class="login-form">
+        <div class="admin-field">
+          <label for="login-password">Mot de passe</label>
+          <input id="login-password" name="password" type="password" required
+                 autocomplete="current-password" placeholder="Votre mot de passe" autofocus>
+        </div>
+        <button type="submit" class="admin-btn admin-btn--primary admin-btn--block">
+          Se connecter
+        </button>
+      </form>
+
+      <p class="login-hint">
+        Session de 8 heures, protégée par un cookie signé.
+        <br>Mot de passe défini via <code>ADMIN_PASSWORD</code> dans le fichier <code>.env</code>.
+      </p>
+      <a href="/" class="login-back">{{ icon("arrow-left", "w-4 h-4") }} Retour au site</a>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+
+{% block title %}L'Atelier — {{ site_name }}{% endblock %}
+{% block meta_description %}Découvrez l'histoire et le savoir-faire de l'atelier {{ site_name }} : confection sur mesure, tissus wax et ankara, fait main à {{ atelier_address }}.{% endblock %}
+
+{% block nav_about %}is-active{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div class="container">
+    <nav class="breadcrumb" aria-label="Fil d'Ariane">
+      <a href="/">Accueil</a>
+      <span class="sep">/</span>
+      <span aria-current="page">L'Atelier</span>
+    </nav>
+    <h1 class="page-title" data-split>Des mains expertes, des pièces qui racontent une histoire</h1>
+    <p class="page-lead" data-reveal>{{ site_name }} est un atelier de couture spécialisé dans la confection sur mesure de vêtements en tissus africains.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container split">
+    <div class="frame" data-reveal="voile">
+      <img src="/static/images/atelier/atelier-1.jpg" alt="La machine à coudre et les tissus de l'atelier {{ site_name }}" loading="lazy" data-parallax="0.06">
+    </div>
+    <div data-reveal style="--reveal-delay:.12s">
+      <p class="kicker">Notre histoire</p>
+      <h2 class="section-title" data-split style="margin-top:14px">Née de la passion du tissu et du <em>geste juste</em></h2>
+      <p class="page-lead" style="margin-top:20px">
+        L'atelier est né d'une conviction simple : un beau vêtement est d'abord un vêtement
+        qui vous ressemble. Au fil des années, nous avons confectionné robes de cérémonie,
+        ensembles de tous les jours et accessoires pour des clientes fidèles, toujours avec
+        la même exigence : précision des coupes, finitions soignées et respect des délais.
+      </p>
+      <p class="page-lead" style="margin-top:14px">
+        Nos créations mêlent l'élégance des tissus traditionnels — wax, ankara, bazin,
+        toghu — à des coupes contemporaines pensées pour durer et se porter au quotidien
+        comme aux grandes occasions.
+      </p>
+    </div>
+  </div>
+</section>
+
+{#- Vidéo : dans les coulisses de l'atelier -#}
+<section class="video-section" aria-label="Vidéo de l'atelier">
+  <div class="container">
+    <div class="section-head section-head--center" data-reveal>
+      <div>
+        <p class="kicker kicker--light">Dans les coulisses</p>
+        <h2 class="section-title" data-split>Le geste <em>juste</em>, en mouvement</h2>
+      </div>
+    </div>
+  </div>
+  <div class="video-stage video-stage--page" data-video-reveal>
+    <video class="cinema-video" muted loop playsinline preload="metadata"
+           poster="/static/videos/atelier-motion.jpg"
+           data-autoplay-when-visible aria-label="Boucle vidéo : l'atelier au travail, de la coupe aux finitions">
+      <source src="/static/videos/atelier-motion.mp4" type="video/mp4">
+    </video>
+    <div class="video-veil" aria-hidden="true"></div>
+    <p class="video-caption" data-reveal>
+      <span class="video-caption-badge">{{ icon("play", "w-4 h-4") }} Boucle maison</span>
+      De la coupe du wax aux dernières finitions, tout se fait à la main.
+    </p>
+  </div>
+</section>
+
+{#- Chiffres clés sur bande sombre à fil doré -#}
+<section class="stats-band">
+  <div class="container container--flush">
+    <div class="stats-grid">
+      {% set stats = [
+        ("Pièces uniques", "Chaque modèle est confectionné en série limitée"),
+        ("100 % sur mesure", "Ajusté à vos mesures et à vos envies"),
+        ("2 à 10 jours", "Délais moyens de confection selon le modèle"),
+        ("Wax & nobles", "Tissus authentiques sélectionnés")
+      ] %}
+      {% for value, label in stats %}
+        <div class="stat" data-reveal>
+          <p class="stat-value">{{ value | safe }}</p>
+          <p class="stat-label">{{ label }}</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{#- Savoir-faire -#}
+<section class="section">
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <div>
+        <p class="kicker">Notre savoir-faire</p>
+        <h2 class="section-title" data-split>Ce que nous <em>confectionnons</em></h2>
+      </div>
+    </div>
+    <div class="contact-grid">
+      {% set skills = [
+        ("Robes &amp; tenues de cérémonie", "Robes longues, midi ou bustier, mariée et demoiselle d'honneur, tenues de fêtes traditionnelles.", "sparkle"),
+        ("Ensembles &amp; vêtements du quotidien", "Deux-pièces coordonnés, chemises, tops et jupes à porter au bureau comme en ville.", "scissors"),
+        ("Accessoires &amp; retouches", "Foulards toghu, headwraps, pochettes assorties, retouches et ajustements de vos vêtements.", "mail")
+      ] %}
+      {% for title, text, icon_name in skills %}
+        <div class="contact-card" data-reveal>
+          <span class="contact-icon">{{ icon(icon_name, "w-5 h-5") }}</span>
+          <h3 class="contact-title">{{ title | safe }}</h3>
+          <p class="contact-text">{{ text }}</p>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+{#- Appel à l'action -#}
+<section class="section section--tight">
+  <div class="container">
+    <div class="cta-band" data-reveal>
+      <div class="cta-band-inner">
+        <p class="cta-ornament">{{ icon("sparkle", "w-5 h-5") }}</p>
+        <h2 class="cta-title" data-split>Envie d'une pièce <em>unique</em> ?</h2>
+        <p class="cta-text">Parlez-nous de votre projet : nous vous conseillons sur le tissu, la coupe et le délai, directement sur WhatsApp.</p>
+        <div class="cta-actions">
+          <a href="{{ whatsapp_generic_link }}" target="_blank" rel="noopener" class="btn btn--gold" data-magnetic>
+            {{ icon("whatsapp", "w-4 h-4") }} Échanger avec l'atelier
+          </a>
+          <a href="/catalogue" class="btn btn--outline-light" data-magnetic>Voir le catalogue</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

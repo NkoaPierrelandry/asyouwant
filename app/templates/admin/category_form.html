@@ -1,0 +1,47 @@
+{% extends "admin/base_admin.html" %}
+{% from "partials/icons.html" import icon %}
+
+{% block title %}{{ "Modifier" if category else "Nouvelle" }} catégorie — Administration {{ site_name }}{% endblock %}
+{% block nav_categories %}is-active{% endblock %}
+{% block topbar_title %}{{ "Modifier « " ~ category.name ~ " »" if category else "Nouvelle catégorie" }}{% endblock %}
+
+{% block content %}
+<div class="admin-page-head">
+  <div>
+    <h1 class="admin-h1">{{ "Modifier " ~ category.name if category else "Nouvelle catégorie" }}</h1>
+    <p class="admin-lead">Le slug d'URL est déduit du nom automatiquement.</p>
+  </div>
+  <div class="admin-head-actions">
+    <a href="/admin/categories" class="admin-btn admin-btn--ghost">{{ icon("arrow-left", "w-4 h-4") }} Retour</a>
+  </div>
+</div>
+
+{% if error %}
+  <div class="admin-flash admin-flash--err" role="alert">{{ icon("close", "w-4 h-4") }} {{ error }}</div>
+{% endif %}
+
+<form method="post"
+      action="{{ '/admin/categories/' ~ category.id ~ '/modifier' if category else '/admin/categories/nouvelle' }}"
+      class="admin-form-narrow">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+  <div class="admin-panel">
+    <div class="admin-panel-head"><h2 class="admin-h2">Catégorie</h2></div>
+    <div class="admin-fieldset">
+      <div class="admin-field">
+        <label for="c-name">Nom <span class="req">*</span></label>
+        <input id="c-name" name="name" type="text" required maxlength="100"
+               value="{{ category.name if category else '' }}" placeholder="Ex. : Robes">
+      </div>
+      <div class="admin-field">
+        <label for="c-desc">Description (visible dans l'accueil et le menu)</label>
+        <textarea id="c-desc" name="description" rows="4" maxlength="2000"
+                  placeholder="À quoi reconnaît-on cette collection ?">{{ category.description if category else '' }}</textarea>
+      </div>
+      <div class="admin-form-actions">
+        <button type="submit" class="admin-btn admin-btn--primary">{{ icon("check", "w-4 h-4") }} {{ "Enregistrer" if category else "Créer la catégorie" }}</button>
+        <a href="/admin/categories" class="admin-btn admin-btn--ghost">Annuler</a>
+      </div>
+    </div>
+  </div>
+</form>
+{% endblock %}

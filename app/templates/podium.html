@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% from "partials/icons.html" import icon %}
+{% from "partials/product_card.html" import product_card %}
+
+{% block title %}Le podium — meilleurs modèles | {{ site_name }}{% endblock %}
+{% block meta_description %}Le palmarès officiel de l'atelier {{ site_name }} : nos meilleurs modèles classés par le public et l'atelier. Découvrez le top des créations en wax et ankara.{% endblock %}
+{% block nav_podium %}is-active{% endblock %}
+
+{% block content %}
+{#- Bandeau d'entrée : titre cinétique + fil doré -#}
+<section class="page-hero">
+  <div class="container">
+    <p class="kicker kicker--light" data-reveal>{{ icon("trophy", "w-4 h-4") }} Palmarès officiel</p>
+    <h1 class="page-hero-title">
+      <span class="kinetic-line" style="--line:0"><span>Le <em>podium</em></span></span>
+      <span class="kinetic-line" style="--line:1"><span>de l'atelier.</span></span>
+    </h1>
+    <p class="page-hero-lead" data-reveal style="--reveal-delay:.45s">
+      Nos meilleurs modèles, classés par l'atelier et par vous. Chaque pièce du
+      palmarès est confectionnée à la main — certaines sont disponibles
+      immédiatement, d'autres se cousent sur commande à vos mesures.
+    </p>
+    <p class="page-hero-crumb" data-reveal style="--reveal-delay:.6s">
+      <a href="/">Accueil</a> <span class="dot" aria-hidden="true">•</span> <span>Podium</span>
+    </p>
+  </div>
+</section>
+
+{% if ranked_products %}
+<section class="section section--tight">
+  <div class="container">
+    {#- Top 3 : blocs médaillés -#}
+    {% set top3 = ranked_products[:3] %}
+    <div class="podium podium--page">
+      {% for p in top3 %}
+        {% set position = loop.index %}
+        <article class="podium-card podium-card--{{ position }}" data-reveal style="--reveal-delay:{{ (position - 1) * 0.1 }}s">
+          {% if position == 1 %}<span class="podium-crown" aria-hidden="true">{{ icon("trophy", "w-6 h-6") }}</span>{% endif %}
+          <div class="podium-photo">
+            {% set img = p.primary_image %}
+            {% if img %}<img src="/static/{{ img.image_path }}" alt="{{ img.alt_text or p.name }}" loading="lazy">{% endif %}
+            <span class="podium-medal {% if position == 1 %}podium-medal--gold{% elif position == 3 %}podium-medal--bronze{% endif %}">
+              {{ ["Or", "Argent", "Bronze"][position - 1] }}
+            </span>
+          </div>
+          <div class="podium-base" data-cursor-text="Voir">
+            <a href="/articles/{{ p.slug }}" class="podium-step" aria-label="Voir la place {{ position }} : {{ p.name }}">
+              <span class="podium-rank">N°{{ position }}</span>
+              <span class="podium-score">{{ p.rank_score }}</span>
+            </a>
+          </div>
+          <h3 class="podium-name"><a href="/articles/{{ p.slug }}">{{ p.name }}</a></h3>
+          <p class="podium-cat">{{ p.category.name if p.category else "Pièce unique" }} · {{ p.price | format_price(p.currency) }}</p>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+
+  {#- Classement complet : rangées numérotées + panneau vidéo portrait -#}
+  <div class="container ranking-layout">
+    <div class="ranking-list">
+      {% for p in ranked_products %}
+        {% set position = rank_map[p.id] %}
+        {% if position > 3 %}
+          <a href="/articles/{{ p.slug }}" class="ranking-row" data-reveal data-cursor-text="Voir">
+            <span class="ranking-pos" aria-hidden="true">{{ "%02d" | format(position) }}</span>
+            {% set img = p.primary_image %}
+            <span class="ranking-thumb">
+              {% if img %}<img src="/static/{{ img.image_path }}" alt="" loading="lazy">{% else %}{{ icon("scissors", "w-5 h-5") }}{% endif %}
+            </span>
+            <span class="ranking-name">
+              <strong>{{ p.name }}</strong>
+              <small>{{ p.category.name if p.category else "Pièce unique" }}</small>
+            </span>
+            <span class="ranking-price">{{ p.price | format_price(p.currency) }}</span>
+            <span class="ranking-score" title="Score du palmarès">{{ p.rank_score }} pts</span>
+            <span class="ranking-arrow">{{ icon("arrow-right", "w-4 h-4") }}</span>
+          </a>
+        {% endif %}
+      {% endfor %}
+      {% if ranked_products | length <= 3 %}
+        <p class="ranking-note" data-reveal>
+          Le palmarès s'ouvre bientôt : d'autres modèles rejoindront le classement.
+        </p>
+      {% endif %}
+    </div>
+
+    {#- Vidéo portrait « lookbook » : panneau collant qui suit la lecture -#}
+    <aside class="ranking-video" aria-label="Lookbook vidéo du palmarès">
+      <div class="ranking-video-frame" data-video-reveal>
+        <video class="cinema-video" muted loop playsinline preload="metadata"
+               poster="/static/videos/lookbook-podium.jpg"
+               data-autoplay-when-visible aria-hidden="true" tabindex="-1">
+          <source src="/static/videos/lookbook-podium.mp4" type="video/mp4">
+        </video>
+        <span class="ranking-video-tag">{{ icon("play", "w-3 h-3") }} Lookbook · saison {{ range(2025, 2027) | last }}</span>
+      </div>
+      <p class="ranking-video-note">
+        Les modèles du palmarès, en mouvement. Commandez celui qui vous plaît
+        directement sur WhatsApp.
+      </p>
+    </aside>
+  </div>
+</section>
+
+{#- Rappel des autres pièces : la section n'existe que s'il reste des
+    créations hors classement (v6 : plus de titre suivi d'un vide). -#}
+{% if other_products %}
+{#- Couture dorée entre le classement et les autres pièces -#}
+<div class="stitch-divider" aria-hidden="true"><span class="stitch-divider-needle">{{ icon("scissors", "w-3 h-3") }}</span></div>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head" data-reveal>
+      <div>
+        <p class="kicker">Hors classement</p>
+        <h2 class="section-title" data-split>Les autres <em>créations</em></h2>
+      </div>
+      <a href="/catalogue" class="section-link">
+        Catalogue complet
+        {{ icon("arrow-right", "w-4 h-4") }}
+      </a>
+    </div>
+    <div class="product-grid stagger">
+      {% for product in other_products %}
+        {{ product_card(product) }}
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+{% else %}
+<section class="section">
+  <div class="container">
+    <div class="empty-state">
+      <span class="icon-ring">{{ icon("trophy", "w-6 h-6") }}</span>
+      <h2 class="empty-title">Le palmarès se construit</h2>
+      <p class="empty-text">
+        Dès que l'atelier attribue des scores à ses modèles, le podium et le
+        classement complet apparaissent ici.
+      </p>
+      <a href="/catalogue" class="btn btn--ink" style="margin-top:26px">Explorer le catalogue</a>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{#- Appel à l'action -#}
+<section class="section section--tight">
+  <div class="container">
+    <div class="cta-band" data-reveal>
+      <div class="cta-band-inner">
+        <p class="cta-ornament">{{ icon("sparkle", "w-5 h-5") }}</p>
+        <h2 class="cta-title" data-split>Votre pièce préférée<br>se <em>commande</em> ici.</h2>
+        <p class="cta-text">
+          Un modèle du podium vous attend ? Écrivez à l'atelier : disponibilité,
+          mesures, délai de confection — réponse rapide, sans engagement.
+        </p>
+        <div class="cta-actions">
+          <a href="{{ whatsapp_generic_link }}" target="_blank" rel="noopener" class="btn btn--gold" data-magnetic>
+            {{ icon("whatsapp", "w-4 h-4") }} Commander sur WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
